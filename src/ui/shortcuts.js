@@ -37,6 +37,7 @@
     }, true);
 
     document.addEventListener('keydown', (event) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (AE.utils.getOpenModalId()) return;
       if (!ctx.vaultUI.isVisible()) return;
 

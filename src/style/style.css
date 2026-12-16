@@ -555,6 +555,11 @@ button:focus-visible {
   background: var(--surface-hover);
 }
 
+.input-eye-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
 .input-eye-btn svg {
   width: 15px;
   height: 15px;
@@ -868,24 +873,27 @@ button:focus-visible {
 .tool-icon-btn {
   width: 28px;
   height: 28px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
   color: var(--text-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
 
-.tool-icon-btn:hover {
+.tool-icon-btn:hover:not(:disabled) {
   background: var(--surface-hover);
   color: var(--text);
+  border-color: var(--border-strong);
 }
 
-.tool-icon-btn.tool-btn-warn:hover {
-  color: var(--warn);
+.tool-icon-btn.tool-btn-warn:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: rgba(220, 38, 38, 0.35);
 }
 
 .tool-icon-btn svg {
@@ -1694,18 +1702,24 @@ button:focus-visible {
   height: 26px;
   padding: 0 10px;
   border-radius: 6px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   font-family: var(--mono);
   font-size: 11.5px;
   cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.shortcut-record-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .shortcut-record-btn.recording {
   border-color: var(--primary);
+  background: var(--primary-soft);
   color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-soft);
 }
 
 .settings-modal-footer {
@@ -1724,7 +1738,7 @@ button:focus-visible {
   bottom: 42px;
   transform: translateX(-50%) translateY(8px);
   padding: 7px 14px;
-  border-radius: 8px;
+  border-radius: 999px;
   background: rgba(15, 23, 42, 0.92);
   color: #ffffff;
   font-size: 12.5px;
@@ -1736,6 +1750,11 @@ button:focus-visible {
   box-shadow: var(--shadow-md);
 }
 
+.dark-mode .app-toast {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
 .app-toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
@@ -1743,6 +1762,7 @@ button:focus-visible {
 
 .app-toast.error {
   background: var(--danger);
+  color: #ffffff;
 }
 
 /* Custom Scrollbar (aligned with BitwardEntry) */
