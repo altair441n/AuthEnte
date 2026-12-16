@@ -20,6 +20,10 @@
   --danger-hover: #b91c1c;
   --danger-soft: rgba(220, 38, 38, 0.1);
   --card-gradient: linear-gradient(135deg, #5b1894 0%, #8f33d6 58%, #ac39ff 100%);
+  --tooltip-bg: #0f172a;
+  --tooltip-text: #f8fafc;
+  --tooltip-border: rgba(255, 255, 255, 0.08);
+  --backdrop: rgba(15, 23, 42, 0.48);
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 8px 28px rgba(15, 23, 42, 0.12);
   --radius: 8px;
@@ -49,6 +53,10 @@
   --danger-hover: #dc2626;
   --danger-soft: rgba(239, 68, 68, 0.16);
   --card-gradient: linear-gradient(135deg, #4c147c 0%, #7c24c2 58%, #9b36eb 100%);
+  --tooltip-bg: #2e293d;
+  --tooltip-text: #f1f5f9;
+  --tooltip-border: #463e5c;
+  --backdrop: rgba(8, 11, 18, 0.64);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
 }
@@ -1466,7 +1474,7 @@ button:focus-visible {
 .app-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: var(--backdrop);
   backdrop-filter: blur(2px);
 }
 
@@ -1763,6 +1771,39 @@ button:focus-visible {
 .app-toast.error {
   background: var(--danger);
   color: #ffffff;
+}
+
+.app-tip {
+  position: fixed;
+  z-index: 3000;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  background-color: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  border: 1px solid var(--tooltip-border);
+  box-shadow: var(--shadow-md);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.app-tip.is-select {
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app-tip[hidden] {
+  display: none;
 }
 
 /* Custom Scrollbar (aligned with BitwardEntry) */

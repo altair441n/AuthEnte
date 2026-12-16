@@ -8,6 +8,7 @@
     if (!services) return;
 
     AE.utils.initDarkMode();
+    if (AE.tip && typeof AE.tip.bindAppTips === 'function') AE.tip.bindAppTips();
     AE.utils.bindModalDismissers();
     AE.utils.initPasswordToggles();
     AE.utils.initCustomSelects();

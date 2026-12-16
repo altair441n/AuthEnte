@@ -84,12 +84,12 @@
         syncStatusEl.textContent = '同步中...';
       } else if (summary.syncError) {
         syncStatusEl.textContent = '同步失败';
-        syncStatusEl.title = summary.syncError;
+        syncStatusEl.setAttribute('data-tip', summary.syncError);
       } else {
         syncStatusEl.textContent = AE.utils.formatRelativeTime(summary.lastSyncAt);
-        syncStatusEl.title = summary.lastSyncAt
+        syncStatusEl.setAttribute('data-tip', summary.lastSyncAt
           ? `上次同步：${new Date(summary.lastSyncAt).toLocaleString()}`
-          : '尚未同步';
+          : '尚未同步');
       }
       renderShortcutBar();
     }

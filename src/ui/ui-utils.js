@@ -299,10 +299,11 @@
       if (selectEl.hidden && isOpen) {
         close({ restoreFocus: false });
       }
-      if (selectEl.title) {
-        trigger.title = selectEl.title;
+      const tipText = selectEl.getAttribute('data-tip') || selectEl.title;
+      if (tipText) {
+        trigger.setAttribute('data-tip', tipText);
       } else {
-        trigger.removeAttribute('title');
+        trigger.removeAttribute('data-tip');
       }
       if (isOpen) {
         renderMenu();
@@ -580,7 +581,10 @@
         input.type = showing ? 'password' : 'text';
         btn.innerHTML = showing ? EYE_OPEN_SVG : EYE_OFF_SVG;
         btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
-        btn.title = showing ? '显示' : '隐藏';
+        const label = showing ? '显示' : '隐藏';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('data-tip', label);
+        if (AE.tip && typeof AE.tip.refreshTip === 'function') AE.tip.refreshTip();
       });
     });
   }
