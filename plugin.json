@@ -1,0 +1,43 @@
+{
+  "main": "src/index.html",
+  "logo": "src/logo.png",
+  "preload": "src/preload.js",
+  "pluginSetting": {
+    "single": true,
+    "height": 580
+  },
+  "features": [
+    {
+      "code": "auth_ente",
+      "explain": "Ente Auth 验证器",
+      "cmds": [
+        "AuthEnte",
+        "Ente Auth 验证器",
+        "EnteAuth",
+        "Ente Auth",
+        "2FA"
+      ]
+    },
+    {
+      "code": "auth_ente_pinned",
+      "explain": "Ente Auth 置顶",
+      "cmds": [
+        "Ente 置顶",
+        "Ente Auth 置顶"
+      ]
+    },
+    {
+      "code": "auth_ente_search",
+      "explain": "Ente Auth 快查",
+      "cmds": [
+        {
+          "type": "over",
+          "label": "Ente Auth 快查",
+          "minLength": 1,
+          "maxLength": 60,
+          "exclude": "/\\n/"
+        }
+      ]
+    }
+  ]
+}

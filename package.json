@@ -1,0 +1,37 @@
+{
+  "name": "authente",
+  "version": "1.0.0",
+  "description": "Zero-CLI Ente Auth 2FA / TOTP read-only sync plugin for uTools",
+  "license": "MIT",
+  "author": "Altair",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/altair441n/AuthEnte.git"
+  },
+  "homepage": "https://github.com/altair441n/AuthEnte#readme",
+  "bugs": {
+    "url": "https://github.com/altair441n/AuthEnte/issues"
+  },
+  "keywords": [
+    "utools",
+    "utools-plugin",
+    "ente",
+    "ente-auth",
+    "authenticator",
+    "2fa",
+    "totp",
+    "otp"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "bash -c 'for f in src/preload.js src/core/*.js src/ui/*.js; do node --check \"$f\"; done'",
+    "pack": "bash scripts/pack.sh"
+  },
+  "dependencies": {
+    "libsodium-wrappers-sumo": "^0.7.15",
+    "pinyin-match": "^1.2.10"
+  }
+}
