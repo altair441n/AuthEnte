@@ -29,8 +29,7 @@
 
 | 触发词 / 选中内容 | 对应功能 | 执行方式 |
 | --- | --- | --- |
-| `AuthEnte` / `Ente Auth 验证器` / `EnteAuth` / `2FA` | 打开全部验证码 | 打开窗口 |
-| `Ente 置顶` / `Ente Auth 置顶` | 仅查看置顶验证码 | 打开窗口并切到置顶分类 |
+| `AuthEnte` / `Ente Auth 验证器` / `2FA` | 打开全部验证码 | 打开窗口 |
 | 选中文字（1–60 字符，不含换行）→ `Ente Auth 快查` | 按选中文本检索验证码 | 打开窗口并填入搜索词 |
 
 ## 安装与环境要求
@@ -54,6 +53,13 @@ npm test
 npm run check
 npm run pack
 ```
+
+## 开源鸣谢
+
+- [Ente](https://github.com/ente/ente)：开源端到端加密云服务与 Ente Auth 协议规范
+- [libsodium.js](https://github.com/jedisct1/libsodium.js)：本机 Argon2id、XChaCha20-Poly1305、XSalsa20-Poly1305 与 SealedBox 加解密实现
+- [Simple Icons](https://github.com/simple-icons/simple-icons)：离线品牌矢量图标集（CC0 1.0）
+- [pinyin-match](https://github.com/xmflswood/pinyin-match)：中文拼音与首字母检索支持
 
 ## 开源协议
 

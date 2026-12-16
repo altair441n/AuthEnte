@@ -88,16 +88,12 @@
 
       if (enter.code === 'auth_ente') {
         AE.utils.closeAllModals();
-        ctx.vaultUI.setFilters({ category: 'all', query: '' });
-        setSearchInputValue('');
-      } else if (enter.code === 'auth_ente_pinned') {
-        AE.utils.closeAllModals();
-        ctx.vaultUI.setFilters({ category: 'pinned', query: '' });
+        ctx.vaultUI.setFilters({ category: 'all', tag: '', query: '' });
         setSearchInputValue('');
       } else if (enter.code === 'auth_ente_search') {
         AE.utils.closeAllModals();
         const keyword = typeof enter.payload === 'string' ? enter.payload.trim() : '';
-        ctx.vaultUI.setFilters({ category: 'all', query: keyword });
+        ctx.vaultUI.setFilters({ category: 'all', tag: '', query: keyword });
         setSearchInputValue(keyword);
       } else {
         ctx.vaultUI.refreshList();

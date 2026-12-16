@@ -13,17 +13,7 @@
       "cmds": [
         "AuthEnte",
         "Ente Auth 验证器",
-        "EnteAuth",
-        "Ente Auth",
         "2FA"
-      ]
-    },
-    {
-      "code": "auth_ente_pinned",
-      "explain": "Ente Auth 置顶",
-      "cmds": [
-        "Ente 置顶",
-        "Ente Auth 置顶"
       ]
     },
     {
