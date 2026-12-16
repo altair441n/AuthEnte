@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; connect-src 'self' https: http:; object-src 'none';">
+  <title>AuthEnte - Ente Auth 验证器</title>
+  <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. 首次登录配置页 -->
+    <section id="view-setup" class="auth-view" hidden>
+      <div class="auth-card setup-card">
+        <div class="auth-header">
+          <div class="brand-badge" aria-hidden="true">
+            <img src="logo.png" alt="AuthEnte">
+          </div>
+          <div>
+            <h1>登录 AuthEnte</h1>
+            <p class="auth-subtitle">Authentic · Ente Auth · 主密码不上传 · 本机端到端解密</p>
+          </div>
+        </div>
+
+        <!-- Step 1: 账号与密码 -->
+        <form id="setup-form" class="auth-form" autocomplete="off">
+          <div class="form-row">
+            <label for="setup-server-type">服务器节点</label>
+            <select id="setup-server-type" class="form-control">
+              <option value="official">Ente 官方服务器 (api.ente.com)</option>
+              <option value="self">自建 Ente 服务器</option>
+            </select>
+          </div>
+
+          <div id="setup-self-group" class="form-row" hidden>
+            <label for="setup-server-url">自建 API 地址</label>
+            <input id="setup-server-url" type="url" class="form-control" placeholder="https://api.ente.example.com" spellcheck="false">
+            <label class="inline-check" id="setup-http-wrap">
+              <input id="setup-allow-http" type="checkbox">
+              <span>允许仅限本机/局域网的 HTTP 连接（公网强制 HTTPS）</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label for="setup-email">Ente 账户邮箱</label>
+            <input id="setup-email" type="email" class="form-control" placeholder="name@example.com" required spellcheck="false">
+          </div>
+
+          <div class="form-row">
+            <label for="setup-master-password">Ente 主密码（仅本机解密，不以明文上传）</label>
+            <div class="input-with-eye">
+              <input id="setup-master-password" type="password" class="form-control" placeholder="输入 Ente 主密码" required autocomplete="current-password">
+              <button type="button" class="input-eye-btn" data-toggle-password="setup-master-password" aria-label="显示" aria-pressed="false" title="显示"></button>
+            </div>
+          </div>
+
+          <div id="setup-error" class="inline-alert inline-alert-error" hidden></div>
+
+          <div class="form-actions">
+            <button type="button" id="setup-cancel-btn" class="btn btn-secondary" hidden>返回解锁</button>
+            <button type="submit" id="setup-submit-btn" class="btn btn-primary btn-grow">连接并同步验证器</button>
+          </div>
+        </form>
+
+        <!-- Step 2: 邮箱 OTP / 2FA TOTP 二步校验 -->
+        <form id="verify-form" class="auth-form" autocomplete="off" hidden>
+          <div class="verify-banner">
+            <strong id="verify-title">需要二次验证</strong>
+            <p id="verify-desc" class="field-hint"></p>
+          </div>
+
+          <div class="form-row">
+            <label for="verify-code-input" id="verify-code-label">6 位验证码</label>
+            <input id="verify-code-input" type="text" inputmode="numeric" maxlength="6" class="form-control verify-code-input" placeholder="000000" required autocomplete="one-time-code">
+          </div>
+
+          <div id="verify-error" class="inline-alert inline-alert-error" hidden></div>
+
+          <div class="form-actions">
+            <button type="button" id="verify-back-btn" class="btn btn-secondary">返回修改</button>
+            <button type="submit" id="verify-submit-btn" class="btn btn-primary btn-grow">验证并完成登录</button>
+          </div>
+        </form>
+
+        <div class="security-footnote">
+          <span id="setup-sync-note">登录凭据与主密钥会用主密码本地 AES-256-GCM 封装后存入 uTools 同步库；换设备只需输入一次主密码即可解锁。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 解锁页 -->
+    <section id="view-lock" class="auth-view" hidden>
+      <div class="auth-card lock-card">
+        <div class="auth-header">
+          <div class="brand-badge" aria-hidden="true">
+            <img src="logo.png" alt="AuthEnte">
+          </div>
+          <div>
+            <h1>解锁 AuthEnte</h1>
+            <p id="lock-account-info" class="auth-subtitle"></p>
+          </div>
+        </div>
+
+        <form id="lock-form" class="auth-form" autocomplete="off">
+          <div class="form-row">
+            <label id="unlock-secret-label" for="unlock-master-password">主密码</label>
+            <div class="input-with-eye">
+              <input id="unlock-master-password" type="password" class="form-control" placeholder="输入主密码并按回车解锁" required autocomplete="current-password">
+              <button type="button" class="input-eye-btn" data-toggle-password="unlock-master-password" aria-label="显示" aria-pressed="false" title="显示"></button>
+            </div>
+            <p id="lock-pin-hint" class="field-hint" hidden></p>
+          </div>
+
+          <div id="lock-error" class="inline-alert inline-alert-error" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" id="unlock-submit-btn" class="btn btn-primary btn-grow">解锁</button>
+          </div>
+        </form>
+
+        <div class="lock-footer-links">
+          <button type="button" id="lock-reconfig-btn" class="link-btn">重新登录账号</button>
+          <button type="button" id="lock-reset-btn" class="link-btn link-danger">退出当前账号</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 主双栏验证器视图 -->
+    <section id="view-vault" class="vault-view" hidden>
+      <header class="vault-toolbar">
+        <div class="category-tabs" id="category-tabs" role="tablist" aria-label="验证码分类">
+          <button type="button" class="cat-pill active" data-category="all">全部 <span class="cat-count" data-count="total">0</span></button>
+          <button type="button" class="cat-pill" data-category="pinned">置顶 <span class="cat-count" data-count="pinned">0</span></button>
+        </div>
+
+        <div class="toolbar-right">
+          <select id="tag-filter" class="folder-select" title="按标签筛选" aria-label="按标签筛选" hidden>
+            <option value="">全部标签</option>
+          </select>
+          <span id="sync-status-pill" class="sync-status" title="同步状态"></span>
+          <button type="button" id="btn-sync" class="tool-icon-btn" title="同步 Ente Auth" aria-label="同步 Ente Auth">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+          <button type="button" id="btn-settings" class="tool-icon-btn" title="设置" aria-label="设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" id="btn-lock" class="tool-icon-btn tool-btn-warn" title="锁定验证器" aria-label="锁定验证器">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 非 uTools 调试环境兜底搜索框 -->
+      <div id="fallback-search-bar" class="fallback-search-bar" hidden>
+        <input id="fallback-search-input" type="search" class="form-control" placeholder="搜索服务名、账号、备注或拼音首字母..." autocomplete="off">
+      </div>
+
+      <main class="vault-split">
+        <aside class="vault-list-pane" aria-label="验证码列表">
+          <div id="vault-list" class="vault-list" role="listbox"></div>
+          <div id="vault-empty" class="empty-state" hidden>
+            <p class="empty-title">没有匹配的验证码</p>
+            <p class="empty-sub">换个关键词，或点击右上角同步按钮拉取最新数据</p>
+          </div>
+        </aside>
+
+        <section id="vault-detail-pane" class="vault-detail-pane" aria-label="验证码详情">
+          <div id="detail-placeholder" class="empty-state">
+            <p class="empty-title">选择一个验证器查看动态码</p>
+            <p class="empty-sub">回车即可一键复制当前验证码，支持拼音首字母秒搜</p>
+          </div>
+          <div id="detail-content" class="detail-content" hidden></div>
+        </section>
+      </main>
+
+      <footer class="shortcut-bar" id="shortcut-bar"></footer>
+    </section>
+  </div>
+
+  <!-- 设置弹窗（三栏子 Tab：常规 / 安全 / 快捷键） -->
+  <div id="settings-modal" class="app-modal" hidden>
+    <div class="app-modal-backdrop" data-modal-dismiss="settings-modal"></div>
+    <div class="app-modal-dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="settings-modal-header">
+        <h3 id="settings-modal-title">设置</h3>
+        <div class="segmented-tabs" id="settings-tabs" role="tablist" aria-label="设置分类">
+          <button type="button" class="seg-tab active" data-settings-tab="general" role="tab" aria-selected="true">常规</button>
+          <button type="button" class="seg-tab" data-settings-tab="security" role="tab" aria-selected="false">安全</button>
+          <button type="button" class="seg-tab" data-settings-tab="shortcuts" role="tab" aria-selected="false">快捷键</button>
+        </div>
+      </div>
+
+      <form id="settings-form" class="settings-form">
+        <!-- Tab 1: 常规 -->
+        <div class="settings-pane" data-settings-pane="general">
+          <div class="settings-account-box">
+            <div class="settings-account-row">
+              <span class="settings-label">当前账号</span>
+              <span id="settings-email" class="settings-val"></span>
+            </div>
+            <div class="settings-account-row">
+              <span class="settings-label">服务器节点</span>
+              <span id="settings-server" class="settings-val"></span>
+            </div>
+            <div class="settings-account-row">
+              <span class="settings-label">云同步状态</span>
+              <span id="settings-cloud-sync" class="settings-val"></span>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <label class="inline-check">
+              <input id="pref-show-recents" type="checkbox">
+              <span>置顶最近常用条目并显示「常用」标记</span>
+            </label>
+
+            <label class="inline-check">
+              <input id="pref-hide-after-copy" type="checkbox">
+              <span>复制验证码后自动隐藏 uTools 窗口</span>
+            </label>
+          </div>
+
+          <div class="settings-danger-zone">
+            <button type="button" id="settings-clear-recents-btn" class="btn btn-secondary btn-sm">清除常用记录</button>
+            <button type="button" id="settings-clear-cache-btn" class="btn btn-secondary btn-sm">清除密文缓存</button>
+            <button type="button" id="settings-open-web-btn" class="btn btn-secondary btn-sm">打开网页端</button>
+            <button type="button" id="settings-reset-btn" class="btn btn-danger btn-sm">退出当前账号</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: 安全 -->
+        <div class="settings-pane" data-settings-pane="security" hidden>
+          <div class="settings-group">
+            <div class="form-row-inline">
+              <label for="pref-lock-timeout">自动锁定超时</label>
+              <select id="pref-lock-timeout" class="form-control form-control-sm">
+                <option value="5">5 分钟</option>
+                <option value="15">15 分钟（推荐）</option>
+                <option value="30">30 分钟</option>
+                <option value="60">1 小时</option>
+                <option value="0">不自动超时锁定</option>
+              </select>
+            </div>
+
+            <div class="form-row-inline">
+              <label for="pref-clipboard-clear">复制验证码后自动清空剪贴板</label>
+              <select id="pref-clipboard-clear" class="form-control form-control-sm">
+                <option value="15">15 秒</option>
+                <option value="30">30 秒（推荐）</option>
+                <option value="60">60 秒</option>
+                <option value="0">不自动清空</option>
+              </select>
+            </div>
+
+            <label class="inline-check">
+              <input id="pref-lock-on-hide" type="checkbox">
+              <span>离开插件窗口时立即锁定（最高安全级别）</span>
+            </label>
+          </div>
+
+          <div class="settings-pin-box">
+            <div class="label-between">
+              <span class="settings-pin-title">本机 PIN 解锁</span>
+              <span id="settings-pin-status" class="settings-pin-badge">未启用</span>
+            </div>
+            <p class="field-hint">仅保存在当前设备（不随 uTools 云同步），启用或修改需复核主密码；连续输错 5 次自动清除。</p>
+            <div id="settings-pin-editor" class="pin-editor">
+              <div class="input-with-eye">
+                <input id="settings-pin-master" type="password" class="form-control form-control-sm-full" placeholder="先输入主密码验证身份" autocomplete="current-password">
+                <button type="button" class="input-eye-btn" data-toggle-password="settings-pin-master" aria-label="显示" aria-pressed="false" title="显示"></button>
+              </div>
+              <div class="two-col">
+                <div class="input-with-eye">
+                  <input id="settings-pin-input" type="password" class="form-control form-control-sm-full" placeholder="输入 4~32 位 PIN 码" autocomplete="new-password">
+                  <button type="button" class="input-eye-btn" data-toggle-password="settings-pin-input" aria-label="显示" aria-pressed="false" title="显示"></button>
+                </div>
+                <div class="input-with-eye">
+                  <input id="settings-pin-confirm" type="password" class="form-control form-control-sm-full" placeholder="再次确认 PIN 码" autocomplete="new-password">
+                  <button type="button" class="input-eye-btn" data-toggle-password="settings-pin-confirm" aria-label="显示" aria-pressed="false" title="显示"></button>
+                </div>
+              </div>
+              <label class="inline-check">
+                <input id="settings-pin-persist" type="checkbox" checked>
+                <span>重启 uTools 后仍保留本机 PIN</span>
+              </label>
+              <div class="pin-editor-actions">
+                <button type="button" id="settings-pin-save-btn" class="btn btn-primary btn-sm">启用 PIN</button>
+                <button type="button" id="settings-pin-disable-btn" class="btn btn-secondary btn-sm" hidden>停用 PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: 快捷键 -->
+        <div class="settings-pane" data-settings-pane="shortcuts" hidden>
+          <div class="label-between shortcut-top-row">
+            <span class="field-hint">点击键帽后直接按下新组合键，修改后自动保存并随 uTools 同步。</span>
+            <button type="button" id="settings-shortcuts-reset-btn" class="link-btn">恢复默认</button>
+          </div>
+          <div id="settings-shortcuts-grid" class="shortcuts-list">
+            <div class="shortcut-config-row">
+              <span>复制下一组验证码</span>
+              <button type="button" class="shortcut-record-btn" data-shortcut-action="copyNextCode"></button>
+            </div>
+            <div class="shortcut-config-row">
+              <span>复制账号名</span>
+              <button type="button" class="shortcut-record-btn" data-shortcut-action="copyAccount"></button>
+            </div>
+            <div class="shortcut-config-row">
+              <span>显示 / 隐藏 OTP 密钥</span>
+              <button type="button" class="shortcut-record-btn" data-shortcut-action="toggleReveal"></button>
+            </div>
+            <div class="shortcut-config-row">
+              <span>直接输入验证码 <em class="shortcut-sub">（不经剪贴板）</em></span>
+              <button type="button" class="shortcut-record-btn" data-shortcut-action="typePrimary"></button>
+            </div>
+            <div class="shortcut-config-row">
+              <span>同步 Ente Auth</span>
+              <button type="button" class="shortcut-record-btn" data-shortcut-action="sync"></button>
+            </div>
+            <div class="shortcut-config-row">
+              <span>锁定验证器</span>
+              <button type="button" class="shortcut-record-btn" data-shortcut-action="lock"></button>
+            </div>
+          </div>
+          <p class="field-hint" id="settings-fixed-shortcuts-hint"></p>
+        </div>
+
+        <div class="app-modal-actions settings-modal-footer">
+          <span class="field-hint">偏好与快捷键修改后自动保存</span>
+          <button type="button" class="btn btn-primary btn-sm" data-modal-dismiss="settings-modal">完成</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 退出确认弹窗 -->
+  <div id="confirm-reset-modal" class="app-modal" hidden>
+    <div class="app-modal-backdrop" data-modal-dismiss="confirm-reset-modal"></div>
+    <div class="app-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-reset-title">
+      <h3 id="confirm-reset-title">确认退出当前账号？</h3>
+      <p class="modal-intro">将移除本机加密缓存、本机 PIN 码、常用记录，以及 uTools 同步库中保存的加密账号凭据（保留你的快捷键与插件偏好设置）。Ente 云端验证器数据不会受到任何影响。</p>
+      <div class="app-modal-actions">
+        <button type="button" class="btn btn-secondary" data-modal-dismiss="confirm-reset-modal">取消</button>
+        <button type="button" class="btn btn-danger" id="confirm-reset-submit">确认退出</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ui/ui-utils.js"></script>
+  <script src="ui/brand-icons.js"></script>
+  <script src="ui/auth-ui.js"></script>
+  <script src="ui/vault-ui.js"></script>
+  <script src="ui/settings-ui.js"></script>
+  <script src="ui/shortcuts.js"></script>
+  <script src="ui/main.js"></script>
+</body>
+</html>
