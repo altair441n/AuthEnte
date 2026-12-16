@@ -54,13 +54,13 @@ npm run check
 npm run pack
 ```
 
-## 开源鸣谢
+## 鸣谢
 
-- [Ente](https://github.com/ente/ente)：开源端到端加密云服务与 Ente Auth 协议规范
-- [libsodium.js](https://github.com/jedisct1/libsodium.js)：本机 Argon2id、XChaCha20-Poly1305、XSalsa20-Poly1305 与 SealedBox 加解密实现
-- [Simple Icons](https://github.com/simple-icons/simple-icons)：离线品牌矢量图标集（CC0 1.0）
-- [pinyin-match](https://github.com/xmflswood/pinyin-match)：中文拼音与首字母检索支持
+- [Ente](https://github.com/ente/ente)
+- [libsodium.js](https://github.com/jedisct1/libsodium.js)
+- [Simple Icons](https://github.com/simple-icons/simple-icons)
+- [pinyin-match](https://github.com/xmflswood/pinyin-match)
 
-## 开源协议
+## License
 
 本项目基于 [MIT License](./LICENSE) 开源。

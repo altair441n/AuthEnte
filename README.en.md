@@ -34,10 +34,10 @@ npm run pack
 
 ## Acknowledgements
 
-- [Ente](https://github.com/ente/ente) — Open-source end-to-end encrypted Ente Auth protocol and server
-- [libsodium.js](https://github.com/jedisct1/libsodium.js) — Local Argon2id, XChaCha20-Poly1305, XSalsa20-Poly1305, and SealedBox cryptography
-- [Simple Icons](https://github.com/simple-icons/simple-icons) — Offline brand SVG icons (CC0 1.0)
-- [pinyin-match](https://github.com/xmflswood/pinyin-match) — Chinese pinyin and initial search matching
+- [Ente](https://github.com/ente/ente)
+- [libsodium.js](https://github.com/jedisct1/libsodium.js)
+- [Simple Icons](https://github.com/simple-icons/simple-icons)
+- [pinyin-match](https://github.com/xmflswood/pinyin-match)
 
 ## License
 
