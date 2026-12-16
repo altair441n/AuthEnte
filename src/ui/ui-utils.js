@@ -88,11 +88,24 @@
     }
   }
 
+  let modalCloseHandler = null;
+
+  function setModalCloseHandler(handler) {
+    modalCloseHandler = typeof handler === 'function' ? handler : null;
+  }
+
   function closeModal(modalId) {
     closeActiveCustomSelect();
     const el = document.getElementById(modalId);
-    if (!el) return;
+    if (!el || el.hidden) return;
     el.hidden = true;
+    if (modalCloseHandler) {
+      queueMicrotask(() => {
+        if (!getOpenModalId()) {
+          modalCloseHandler(modalId);
+        }
+      });
+    }
   }
 
   function closeAllModals() {
@@ -107,6 +120,8 @@
     return open ? open.id : null;
   }
 
+  let escConsumed = false;
+
   function isEscapeKey(event) {
     return Boolean(event && (event.key === 'Escape' || event.keyCode === 27));
   }
@@ -120,6 +135,7 @@
   }
 
   function consumeEscapeEvent(event) {
+    escConsumed = true;
     stopKeyEvent(event);
   }
 
@@ -527,6 +543,25 @@
     ensureCustomSelectGlobalListeners();
     initCustomSelects(document);
 
+    window.addEventListener('keydown', (event) => {
+      if (!escConsumed || !isEscapeKey(event)) return;
+      if (event.repeat) {
+        stopKeyEvent(event);
+        return;
+      }
+      escConsumed = false;
+    }, true);
+
+    window.addEventListener('keyup', (event) => {
+      if (!escConsumed || !isEscapeKey(event)) return;
+      escConsumed = false;
+      stopKeyEvent(event);
+    }, true);
+
+    window.addEventListener('blur', () => {
+      escConsumed = false;
+    });
+
     document.querySelectorAll('[data-modal-dismiss]').forEach((btn) => {
       btn.addEventListener('click', () => {
         closeModal(btn.getAttribute('data-modal-dismiss'));
@@ -580,6 +615,7 @@
     openModal,
     closeModal,
     closeAllModals,
+    setModalCloseHandler,
     getOpenModalId,
     isEscapeKey,
     consumeEscapeEvent,

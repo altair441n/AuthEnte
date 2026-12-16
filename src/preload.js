@@ -107,9 +107,9 @@ function removeSubInput() {
   }
 }
 
-function subInputFocus() {
+function subInputFocus(select = true) {
   if (typeof utools !== 'undefined') {
-    if (typeof utools.subInputSelect === 'function') {
+    if (select && typeof utools.subInputSelect === 'function') {
       utools.subInputSelect();
       return true;
     }

@@ -576,6 +576,7 @@
       show,
       hide,
       isVisible,
+      getQuery: () => state.query,
       setQuery,
       setFilters,
       refreshList: renderList,
