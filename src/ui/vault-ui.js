@@ -243,7 +243,7 @@
               ${detail.pinned ? '<span class="row-tag row-tag-pin">置顶</span>' : ''}
             </div>
             ${detail.account
-              ? `<button type="button" class="detail-account detail-account-copy" data-copy-field="account" title="点击复制账号">${AE.utils.escapeHtml(detail.account)}</button>`
+              ? `<button type="button" class="detail-account detail-account-copy" data-copy-field="account" data-tip="点击复制账号">${AE.utils.escapeHtml(detail.account)}</button>`
               : '<div class="detail-account">无关联账号</div>'}
           </div>
         </div>
@@ -254,12 +254,12 @@
             <span class="otp-hero-timer${expiring ? ' expiring' : ''}" id="hero-timer">${AE.utils.escapeHtml(timerLabel)}</span>
           </div>
           <div class="otp-hero-code-row">
-            <div class="otp-hero-code" id="hero-code" data-copy-field="primary" title="点击复制验证码">${AE.utils.escapeHtml(detail.formattedCode)}</div>
+            <div class="otp-hero-code" id="hero-code" data-copy-field="primary" data-tip="点击复制验证码">${AE.utils.escapeHtml(detail.formattedCode)}</div>
           </div>
           ${isTimed ? `<div class="otp-hero-progress"><div class="otp-hero-progress-fill${expiring ? ' expiring' : ''}" id="hero-progress-fill" style="width:${pct.toFixed(1)}%"></div></div>` : ''}
           <div class="otp-hero-footer">
             <div>
-              ${detail.formattedNextCode ? `<button type="button" class="otp-next-preview" data-copy-field="nextCode" title="点击复制下一组验证码">下一组 <span class="otp-next-code" id="hero-next-code">${AE.utils.escapeHtml(detail.formattedNextCode)}</span></button>` : ''}
+              ${detail.formattedNextCode ? `<button type="button" class="otp-next-preview" data-copy-field="nextCode" data-tip="点击复制下一组验证码">下一组 <span class="otp-next-code" id="hero-next-code">${AE.utils.escapeHtml(detail.formattedNextCode)}</span></button>` : ''}
             </div>
             <div class="otp-hero-actions">
               <button type="button" class="hero-btn hero-btn-ghost" data-type-field="primary">直接输入</button>
@@ -286,7 +286,7 @@
               <div class="field-value mono" id="detail-secret-val">${AE.utils.escapeHtml(secretDisplay)}</div>
             </div>
             <div class="field-actions">
-              <button type="button" class="btn btn-secondary btn-icon-sm" data-action="toggle-secret" title="${state.revealedSecret ? '隐藏密钥' : '显示密钥'}" aria-label="${state.revealedSecret ? '隐藏密钥' : '显示密钥'}" aria-pressed="${state.revealedSecret ? 'true' : 'false'}">${state.revealedSecret ? AE.utils.EYE_OFF_SVG : AE.utils.EYE_OPEN_SVG}</button>
+              <button type="button" class="btn btn-secondary btn-icon-sm" data-action="toggle-secret" data-tip="${state.revealedSecret ? '隐藏密钥' : '显示密钥'}" aria-label="${state.revealedSecret ? '隐藏密钥' : '显示密钥'}" aria-pressed="${state.revealedSecret ? 'true' : 'false'}">${state.revealedSecret ? AE.utils.EYE_OFF_SVG : AE.utils.EYE_OPEN_SVG}</button>
               <button type="button" class="btn btn-secondary btn-sm" data-copy-field="secret">复制</button>
             </div>
           </div>

@@ -1576,10 +1576,16 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  flex: 0 0 380px;
+  flex: 0 1 380px;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 2px;
+  scrollbar-gutter: stable;
+  margin-right: -20px;
+  padding-right: 14px;
+}
+
+.settings-pane > * {
+  flex-shrink: 0;
 }
 
 .settings-account-box {
@@ -1815,6 +1821,10 @@ button:focus-visible {
 ::-webkit-scrollbar-thumb {
   background: var(--border-strong);
   border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 ::-webkit-scrollbar-track {
